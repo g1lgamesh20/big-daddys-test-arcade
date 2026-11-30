@@ -7,7 +7,7 @@ import { mountArcadePlayerPass } from "./player-pass-integration.js";
 
 const SUPABASE_URL = "https://ndpqwuqphxezbrvqboyw.supabase.co";
 const SUPABASE_PUBLIC_KEY = "sb_publishable_igL3pxW6TqvjWfpCclEjsg_PwWoz0SX"; // TEST project publishable key only.
-const TURNSTILE_SITE_KEY = ""; // Configure a separate TEST-domain Turnstile site key.
+const TURNSTILE_SITE_KEY = "0x4AAAAAAF7pNMnGbksEUOCw"; // Public site key; hostname already authorized.
 const ARCADE_BASE = "https://g1lgamesh20.github.io/big-daddys-test-arcade/";
 const FUNCTION_ENDPOINT = SUPABASE_URL + "/functions/v1";
 
