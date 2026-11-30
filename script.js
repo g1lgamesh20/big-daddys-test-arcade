@@ -566,7 +566,7 @@ document.addEventListener('keydown',e=>{if(leadersDialog.hidden||!document.query
 
 /* Medal Club social reactions. All writes go through the secured Edge Function. */
 const ARCADE_SOCIAL = Object.freeze({
-  base: 'https://jrqzwlowxofnyqpmjgkg.supabase.co/functions/v1',
+  base: 'https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1',
   anon: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpycXp3bG93eG9mbnlxcG1qZ2tnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMTc2MDYsImV4cCI6MjEwOTg5MzYwNn0.hASh2oQMBrPU7JqEEgKHiB5XYng65-1U_0Ot02PsGyI',
   siteKey: '0x4AAAAAAF7pNMnGbksEUOCw'
 });
@@ -618,14 +618,14 @@ function arcadeAttachReactions(card, achievement) {
 async function arcadeLoadReactionTotals(scoreId, target) {
   if(!target?.isConnected)return;
   try {
-    const response=await fetch(ARCADE_SOCIAL.base+'/social-arcade?score_id='+scoreId,{
+    const response=await fetch(ARCADE_SOCIAL.base+'/staging-give-props?score_id='+scoreId,{
       headers:{apikey:ARCADE_SOCIAL.anon,Authorization:'Bearer '+ARCADE_SOCIAL.anon},
       cache:'no-store'
     });
     if(!response.ok)throw Error('Unable to load reactions');
     const data=await response.json();
     if(!target.isConnected)return;
-     arcadeRenderTrashTalk(target.closest('.medal-card'),data.comments,scoreId);
+     // Test reaction totals do not modify the separate score-comment interface.
      target.replaceChildren();
     for(const [id,emoji,label] of ARCADE_CHOICES){
       const count=Number(data?.reactions?.[id]||0);
@@ -659,11 +659,11 @@ function arcadeBuildSocialDialog() {
     <div id="arcade-social-choices" class="arcade-social-choices"></div>
     <label class="arcade-social-label" for="arcade-social-initials">YOUR INITIALS (1–3)</label>
     <input id="arcade-social-initials" maxlength="3" autocomplete="off" placeholder="DON" aria-label="Your arcade initials">
-    <div id="arcade-social-captcha" class="arcade-social-captcha"></div>
+    <div id="arcade-social-captcha" class="arcade-social-captcha" hidden></div>
     <p id="arcade-social-status" class="arcade-social-status" role="status" aria-live="polite"></p>
     <div class="arcade-social-actions"><button type="button" id="arcade-social-save">🪙 SEND REACTION</button>
     <button type="button" id="arcade-social-remove">UNDO MY REACTION</button></div>
-    <p class="arcade-social-small">One reaction per device per score. Change or undo anytime.</p>
+    <p class="arcade-social-small">🧪 TEST DATABASE ONLY. One reaction per device per score. Change or undo anytime. No notifications.</p>
   </div>`;
   document.body.append(dialog);
   dialog.querySelector('#arcade-social-close').addEventListener('click',arcadeCloseSocial);
@@ -701,23 +701,11 @@ async function arcadeOpenSocial(scoreId,achievement,trigger,showAll) {
   dialog.hidden=false;document.body.classList.add('arcade-social-open');
   arcadeSocialStatus(showAll?'Choose a reaction, enter your initials, and complete verification.':'LOVE IT is selected. You can choose any other reaction.');
   dialog.querySelector('#arcade-social-close').focus();
-  const captcha=dialog.querySelector('#arcade-social-captcha');captcha.replaceChildren();
-  const start=Date.now();
-  const wait=()=>{
-    if(dialog.hidden||arcadeSocialCurrent?.scoreId!==scoreId)return;
-    if(window.turnstile?.render){
-      try{arcadeSocialWidgetId=window.turnstile.render(captcha,{
-        sitekey:ARCADE_SOCIAL.siteKey,
-        callback:token=>{arcadeSocialToken=token;arcadeSocialStatus('Verification complete. Ready to send!');},
-        'expired-callback':()=>{arcadeSocialToken='';arcadeSocialStatus('Verification expired. Complete it again.');},
-        'error-callback':()=>{arcadeSocialToken='';arcadeSocialStatus('Verification could not load. Please retry.');}
-      });}catch(_){arcadeSocialStatus('Could not load verification. Please reopen reactions.');}
-    }else if(Date.now()-start<12000){setTimeout(wait,250);}
-    else arcadeSocialStatus('Cloudflare verification did not load. Check your connection.');
-  };wait();
+  const captcha=dialog.querySelector('#arcade-social-captcha');captcha.replaceChildren();captcha.hidden=true;
+  arcadeSocialStatus('🧪 TEST DATABASE ONLY — choose a reaction and send.');
   // Read-only count lookup; errors do not prevent posting.
   try{
-    const response=await fetch(ARCADE_SOCIAL.base+'/social-arcade?score_id='+scoreId,{
+    const response=await fetch(ARCADE_SOCIAL.base+'/staging-give-props?score_id='+scoreId,{
       headers:{apikey:ARCADE_SOCIAL.anon,Authorization:'Bearer '+ARCADE_SOCIAL.anon}
     });
     if(!response.ok)return;const data=await response.json();
@@ -731,7 +719,7 @@ async function arcadeOpenSocial(scoreId,achievement,trigger,showAll) {
 function arcadeCloseSocial() {
   if(!arcadeSocialDialog)return;
   arcadeSocialDialog.hidden=true;document.body.classList.remove('arcade-social-open');
-  if(arcadeSocialWidgetId!==null&&window.turnstile?.remove){try{window.turnstile.remove(arcadeSocialWidgetId);}catch(_){}}
+  // No Turnstile in the isolated staging reaction test.
   arcadeSocialWidgetId=null;arcadeSocialToken='';arcadeSocialCurrent=null;
   if(arcadeSocialLastFocus?.isConnected)arcadeSocialLastFocus.focus();
 }
@@ -739,18 +727,18 @@ async function arcadeSendSocial(remove) {
   const current=arcadeSocialCurrent;if(!current)return;
   const initials=document.getElementById('arcade-social-initials').value.toUpperCase();
   if(!/^[A-Z0-9 ]{1,3}$/.test(initials)||!initials.trim()){arcadeSocialStatus('Enter 1–3 arcade initials.');return;}
-  if(!arcadeSocialToken){arcadeSocialStatus('Complete the Cloudflare verification first.');return;}
+  // Staging uses an isolated test endpoint; production verification is not invoked.
   const save=document.getElementById('arcade-social-save'),undo=document.getElementById('arcade-social-remove');
   save.disabled=true;undo.disabled=true;arcadeSocialStatus('Sending to the arcade…');
   try{
     const device=arcadeDeviceToken();
-    const response=await fetch(ARCADE_SOCIAL.base+'/social-arcade-write',{
-      method:'POST',headers:{'Content-Type':'application/json',apikey:ARCADE_SOCIAL.anon,Authorization:'Bearer '+ARCADE_SOCIAL.anon},
+    const response=await fetch(ARCADE_SOCIAL.base+'/staging-give-props',{
+      method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({score_id:current.scoreId,player_initials:initials,device_token:device,
-        reaction:remove?null:arcadeSocialChoice,turnstile_token:arcadeSocialToken})
+        reaction:remove?null:arcadeSocialChoice})
     });
     const data=await response.json().catch(()=>({}));
-    if(!response.ok||data.success!==true)throw Error(data.error||'Reaction could not be saved.');
+    if(!response.ok||data.environment!=='staging'||data.success!==true)throw Error(data.error||'Reaction could not be saved.');
     try{localStorage.setItem('big-daddys-arcade-reaction-initials',initials);}catch(_){}
     arcadeSocialStatus(remove?'Reaction removed!':'Reaction saved! 🏆');
     arcadeRefreshReactionTotals(current.scoreId);
@@ -759,7 +747,7 @@ async function arcadeSendSocial(remove) {
   }catch(e){arcadeSocialStatus(e.message||'Unable to save. Try again.');}
   finally{
     arcadeSocialToken='';save.disabled=false;undo.disabled=false;
-    if(arcadeSocialWidgetId!==null&&window.turnstile?.reset){try{window.turnstile.reset(arcadeSocialWidgetId);}catch(_){}}
+    // No production Turnstile reset in staging.
   }
 }
 
