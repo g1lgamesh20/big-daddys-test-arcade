@@ -193,7 +193,7 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.code) throw new Error(result.error || "Could not issue code");
-        output.textContent = result.initials + ": " + result.code + " (expires " + new Date(result.expires_at).toLocaleDateString() + ")";
+        output.textContent = result.initials + ": " + result.code + " (expires " + new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" }).format(new Date(result.expires_at)) + ")";
       } catch (error) {
         output.textContent = error.message || "Unable to generate code";
       } finally { btn.disabled = false; }
