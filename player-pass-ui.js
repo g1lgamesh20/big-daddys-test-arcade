@@ -25,7 +25,7 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
       <label for="player-pass-handle">WHO ARE YOU?</label>
       <select id="player-pass-handle" name="handle" required><option value="">Choose your iScored initials</option></select>
       <label for="player-pass-code">YOUR SECRET ARCADE CODE</label>
-      <input id="player-pass-code" name="code" placeholder="PACMAN-1A2B" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="17" required>
+      <input id="player-pass-code" name="code" placeholder="PACMAN-XXXXXXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="23" required>
       <button type="submit">🔐 ACTIVATE PLAYER PASS</button>
     </form>
     <div role="status" aria-live="polite"></div>
@@ -117,8 +117,8 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
     event.preventDefault();
     const initials = select.value;
     const code = form.elements.code.value.trim().toUpperCase();
-    if (!/^[A-Z]{3,12}-[A-Z0-9]{4}$/.test(code)) {
-      status.textContent = "Enter your arcade code, for example PACMAN-1A2B.";
+    if (!/^[A-Z]{3,12}-[A-Z0-9]{4,10}$/.test(code)) {
+      status.textContent = "Enter your arcade code, for example PACMAN-XXXXXXXXXX.";
       return;
     }
     button.disabled = true;
