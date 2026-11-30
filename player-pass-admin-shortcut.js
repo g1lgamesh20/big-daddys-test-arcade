@@ -1,7 +1,7 @@
 /* DON-only Developer Control Room shortcut.
  * DEVELOPMENT ONLY: activate after Player Pass auth and role RPC are deployed.
  * Requires the existing #arcade-developer-template and Arcade Control Panel.
- * Legacy robot unlock is disabled in the guarded homepage candidate.
+ * The Space Invader Test Lab is independent; never unlock admin via its robot.
  */
 export async function installAdminControlRoomShortcut({
   supabase, controlPanel, refreshOnAuthChange = true,
