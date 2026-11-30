@@ -12,7 +12,44 @@ import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2
 const url='https://ndpqwuqphxezbrvqboyw.supabase.co', key='sb_publishable_igL3pxW6TqvjWfpCclEjsg_PwWoz0SX';
 const db=createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'big-daddys-test-operator-session'}});
 const $=id=>document.getElementById(id),login=$('login'),logout=$('logout'),issue=$('issue'),authstatus=$('authstatus'),result=$('result');
-async function refresh(){issue.hidden=true;$('devices').hidden=true;logout.hidden=true;login.hidden=false;const {data:{user},error}=await db.auth.getUser();if(error||!user){authstatus.textContent='Sign in with your test administrator account.';return}const {data,error:roleError}=await db.rpc('arcade_my_player_pass_role');const role=Array.isArray(data)?data[0]:data;if(roleError||role?.iscored_handle!=='TESTADMIN'||role?.is_admin!==true){authstatus.textContent='Signed in, but not authorized as TESTADMIN.';logout.hidden=false;login.hidden=true;return}login.hidden=true;logout.hidden=false;issue.hidden=false;$('devices').hidden=false;authstatus.textContent='✅ TESTADMIN verified by test database.'}
+// Fail closed immediately; invalidate any older user/role request on auth changes.
+let authGeneration=0;
+function concealOperatorControls(){
+  issue.hidden=true;$('devices').hidden=true;logout.hidden=true;login.hidden=false;
+  $('devicelist').replaceChildren();result.textContent='';
+}
+async function refresh(){
+  const generation=++authGeneration;
+  concealOperatorControls();
+  authstatus.textContent='Checking test session…';
+  try{
+    const {data:{user},error}=await db.auth.getUser();
+    if(generation!==authGeneration)return;
+    if(error||!user){authstatus.textContent='Sign in with your test administrator account.';return}
+    const {data,error:roleError}=await db.rpc('arcade_my_player_pass_role');
+    if(generation!==authGeneration)return;
+    const role=Array.isArray(data)?data[0]:data;
+    if(roleError||role?.iscored_handle!=='TESTADMIN'||role?.is_admin!==true){
+      authstatus.textContent='Signed in, but not authorized as TESTADMIN.';
+      logout.hidden=false;login.hidden=true;return;
+    }
+    const {data:{user:confirmed},error:confirmError}=await db.auth.getUser();
+    if(generation!==authGeneration)return;
+    if(confirmError||!confirmed||confirmed.id!==user.id){authstatus.textContent='Session changed. Sign in again.';return}
+    login.hidden=true;logout.hidden=false;issue.hidden=false;$('devices').hidden=false;
+    authstatus.textContent='✅ TESTADMIN verified by test database.';
+  }catch(_){
+    if(generation!==authGeneration)return;
+    authstatus.textContent='Unable to verify TESTADMIN. Try signing in again.';
+  }
+}
+db.auth.onAuthStateChange(()=>{
+  ++authGeneration;
+  concealOperatorControls();
+  authstatus.textContent='Checking test session…';
+  // Avoid Supabase auth-lock reentrancy.
+  queueMicrotask(()=>{void refresh()});
+});
 login.addEventListener('submit',async e=>{e.preventDefault();const button=login.querySelector('button');button.disabled=true;authstatus.textContent='Signing in…';try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('password').value='';if(error)throw error;await refresh()}catch(err){authstatus.textContent='Sign-in failed: '+err.message}finally{button.disabled=false}});
 logout.addEventListener('click',async()=>{await db.auth.signOut();result.textContent='';await refresh()});
 $('issueform').addEventListener('submit',async e=>{e.preventDefault();const button=$('issueform').querySelector('button');button.disabled=true;result.textContent='Generating…';try{const {data:{session}}=await db.auth.getSession();if(!session)throw Error('Sign in first');const response=await fetch(url+'/functions/v1/player-pass-operator',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+session.access_token},body:JSON.stringify({initials:$('handle').value.trim().toUpperCase(),prefix:$('prefix').value})});const data=await response.json();if(!response.ok)throw Error(data.error||'Request failed');result.textContent='🎟️ '+data.initials+': '+data.code+'\nExpires: '+new Date(data.expires_at).toLocaleString()}catch(err){result.textContent='Unable to issue code: '+err.message}finally{button.disabled=false}});
