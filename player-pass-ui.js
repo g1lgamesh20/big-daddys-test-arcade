@@ -45,6 +45,7 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
     form.hidden = true; // Fail closed while the session is checked.
     status.textContent = "Checking Player Pass…";
     retry.hidden = true;
+    let verificationStep = "AUTH_SESSION";
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (generation !== restoreGeneration) return;
@@ -54,6 +55,7 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
         status.textContent = "Activate your Player Pass with a private one-time code.";
         return;
       }
+      verificationStep = "ROLE_RPC";
       const { data, error } = await supabase.rpc("arcade_my_player_pass_role");
       if (generation !== restoreGeneration) return;
       if (error) throw error;
@@ -70,9 +72,9 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
       if (generation !== restoreGeneration) return;
       form.hidden = true;
       // Show a safe diagnostic code, never tokens, credentials or raw server messages.
-      const diagnostic = typeof error?.code === "string" && /^[A-Z0-9_]{2,30}$/.test(error.code)
-        ? error.code : "SESSION_CHECK";
-      status.textContent = "Player Pass verification failed (" + diagnostic + "). Activation is temporarily disabled to protect one-time codes.";
+      const code = typeof error?.code === "string" && /^[A-Za-z0-9_]{2,30}$/.test(error.code)
+        ? error.code.toUpperCase() : "UNKNOWN";
+      status.textContent = "Player Pass verification failed (" + verificationStep + " / " + code + "). Activation is temporarily disabled to protect one-time codes.";
       retry.hidden = false;
     }
   }
