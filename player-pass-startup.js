@@ -5,10 +5,10 @@
  */
 import { mountArcadePlayerPass } from "./player-pass-integration.js";
 
-const SUPABASE_URL = "https://jrqzwlowxofnyqpmjgkg.supabase.co";
-const SUPABASE_PUBLIC_KEY = "sb_publishable_AYOK3FB6Kw0Oun_Sugq1wQ_brAZ3VRi";
-const TURNSTILE_SITE_KEY = "0x4AAAAAAF7pNMnGbksEUOCw";
-const ARCADE_BASE = "https://g1lgamesh20.github.io/big-daddys-arcade/";
+const SUPABASE_URL = "https://ndpqwuqphxezbrvqboyw.supabase.co";
+const SUPABASE_PUBLIC_KEY = ""; // Populate only with TEST Supabase publishable key after backend approval.
+const TURNSTILE_SITE_KEY = ""; // Configure a separate TEST-domain Turnstile site key.
+const ARCADE_BASE = "https://g1lgamesh20.github.io/big-daddys-test-arcade/";
 const FUNCTION_ENDPOINT = SUPABASE_URL + "/functions/v1";
 
 export function handlesFromLegends(legends) {
@@ -30,6 +30,7 @@ export async function startArcadePlayerPass({
   redirectTo = ARCADE_BASE,
 } = {}) {
   if (typeof createClient !== "function") throw new Error("Supabase client factory required");
+  if (!SUPABASE_PUBLIC_KEY || !TURNSTILE_SITE_KEY) throw new Error("Test Player Pass credentials not configured; activation disabled");
   if (typeof window.turnstile?.render !== "function") {
     throw new Error("Cloudflare Turnstile script must be loaded before Player Pass startup");
   }
