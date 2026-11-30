@@ -18,5 +18,5 @@ assert.doesNotMatch(homepage,/src="player-pass-startup\.js"/);
 assert.match(startup,/big-daddys-test-player-session/);
 assert.match(startup,/detectSessionInUrl: true/);
 assert.match(integration,/mountOperatorGitHubLogin/);
-assert.match(integration,/player-pass-testadmin\\.html/);
+assert.ok(integration.includes('player-pass-testadmin.html'));
 console.log('Stage 12 integration static regression: 15 assertions passed');
