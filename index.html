@@ -1036,9 +1036,12 @@ if (new URLSearchParams(location.search).get("player_pass_preview") === "1") {
         createClient,
         redirectTo: location.origin + location.pathname + "?player_pass_preview=1"
       });
-      status.textContent = "Isolated Player Pass preview ready.";\n      document.getElementById("stage12-preview-diagnostic-message")?.remove();
+      status.textContent = "Isolated Player Pass preview ready.";
+      document.getElementById("stage12-preview-diagnostic-message")?.remove();
     } catch (error) {
-      status.textContent = "Player Pass preview unavailable. Normal arcade features remain available.";\n      const notice = document.getElementById("stage12-preview-diagnostic-message");\n      if (notice) notice.textContent = "Player Pass preview failed to initialize — screenshot this message.";
+      status.textContent = "Player Pass preview unavailable. Normal arcade features remain available.";
+      const notice = document.getElementById("stage12-preview-diagnostic-message");
+      if (notice) notice.textContent = "Player Pass preview failed to initialize — screenshot this message.";
       console.error("Stage 12 preview:", error);
     }
   }
