@@ -44,6 +44,7 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
     const generation = ++restoreGeneration;
     form.hidden = true; // Fail closed while the session is checked.
     status.textContent = "Checking Player Pass…";
+    retry.hidden = true;
     try {
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (generation !== restoreGeneration) return;
@@ -65,12 +66,22 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
         form.hidden = false;
         status.textContent = "No active Player Pass on this account. Enter a new, unused code to activate.";
       }
-    } catch (_) {
+    } catch (error) {
       if (generation !== restoreGeneration) return;
       form.hidden = true;
-      status.textContent = "Unable to verify Player Pass right now. Try again later; do not reuse a redeemed code.";
+      // Show a safe diagnostic code, never tokens, credentials or raw server messages.
+      const diagnostic = typeof error?.code === "string" && /^[A-Z0-9_]{2,30}$/.test(error.code)
+        ? error.code : "SESSION_CHECK";
+      status.textContent = "Player Pass verification failed (" + diagnostic + "). Activation is temporarily disabled to protect one-time codes.";
+      retry.hidden = false;
     }
   }
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.textContent = "↻ RETRY PLAYER PASS VERIFICATION";
+  retry.hidden = true;
+  retry.addEventListener("click", () => { retry.hidden = true; void restorePlayerPass(); });
+  wrapper.append(retry);
   void restorePlayerPass();
   const restoreSubscription = supabase.auth.onAuthStateChange?.(() => {
     // Defer Supabase calls until the auth callback releases its internal lock.
