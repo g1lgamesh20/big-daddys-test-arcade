@@ -5,6 +5,7 @@
  */
 import { mountPlayerPass } from "./player-pass-ui.js";
 import { createPlayerPassTurnstile } from "./player-pass-turnstile.js";
+import { installAdminControlRoomShortcut } from "./player-pass-admin-shortcut.js";
 
 export async function mountArcadePlayerPass({
   supabase, handles, endpoint, getTurnstileToken, turnstileSiteKey,
@@ -19,7 +20,7 @@ export async function mountArcadePlayerPass({
   const host = document.createElement("div");
   host.id = "arcade-player-pass-host";
   panel.append(host);
-  let pass, turnstileWidget;
+  let pass, turnstileWidget, adminShortcut;
   try {
     let tokenProvider = getTurnstileToken;
     if (!tokenProvider) {
@@ -29,6 +30,9 @@ export async function mountArcadePlayerPass({
       tokenProvider = turnstileWidget.getTurnstileToken;
     }
     pass = mountPlayerPass({host, supabase, handles, endpoint, getTurnstileToken: tokenProvider});
+    // A separate, server-verified DON-only entry at the bottom of the Control Panel.
+    // The Space Invader Test Lab is independent and never grants administrator access.
+    adminShortcut = await installAdminControlRoomShortcut({supabase, controlPanel: panel});
     // TESTADMIN stays in its existing dedicated, independently authenticated console.
     // A player anonymous session must never be reused as an operator session.
     const operatorLink = document.createElement("a");
@@ -39,6 +43,7 @@ export async function mountArcadePlayerPass({
     operatorLink.style.cssText = "display:block;margin:14px 0;color:#8cff7b";
     host.append(operatorLink);
   } catch (error) {
+    adminShortcut?.destroy();
     turnstileWidget?.destroy();
     pass?.remove();
     host.remove();
