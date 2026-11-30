@@ -218,7 +218,7 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
     async function deviceAction(payload) {
       const { data: auth } = await operatorSupabase.auth.getSession();
       if (!auth?.session?.access_token || auth.session.user?.is_anonymous) throw new Error("Verified operator sign-in required");
-      const response = await fetch(endpoint.replace(/\\/$/, "") + "/player-pass-operator", {
+      const response = await fetch(endpoint.replace(/\/$/, "") + "/player-pass-operator", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + auth.session.access_token, apikey: operatorSupabase.supabaseKey },
         body: JSON.stringify(payload),
