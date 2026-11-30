@@ -59,6 +59,7 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
       const { data, error } = await supabase.rpc("arcade_my_player_pass_role");
       if (generation !== restoreGeneration) return;
       if (error) throw error;
+      verificationStep = "ROLE_RESULT";
       const record = Array.isArray(data) ? data[0] : data;
       if (record?.iscored_handle) {
         form.hidden = true;
@@ -73,7 +74,8 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
       form.hidden = true;
       // Show a safe diagnostic code, never tokens, credentials or raw server messages.
       const code = typeof error?.code === "string" && /^[A-Za-z0-9_]{2,30}$/.test(error.code)
-        ? error.code.toUpperCase() : "UNKNOWN";
+        ? error.code.toUpperCase() : (error?.name === "TypeError" ? "TYPE_ERROR" : "UNKNOWN");
+      console.error("Player Pass verification step:", verificationStep, error);
       status.textContent = "Player Pass verification failed (" + verificationStep + " / " + code + "). Activation is temporarily disabled to protect one-time codes.";
       retry.hidden = false;
     }
