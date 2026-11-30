@@ -619,7 +619,7 @@ async function arcadeLoadReactionTotals(scoreId, target) {
   if(!target?.isConnected)return;
   try {
     const response=await fetch(ARCADE_SOCIAL.base+'/staging-give-props?score_id='+scoreId,{
-      headers:{apikey:ARCADE_SOCIAL.anon,Authorization:'Bearer '+ARCADE_SOCIAL.anon},
+      
       cache:'no-store'
     });
     if(!response.ok)throw Error('Unable to load reactions');
@@ -706,7 +706,7 @@ async function arcadeOpenSocial(scoreId,achievement,trigger,showAll) {
   // Read-only count lookup; errors do not prevent posting.
   try{
     const response=await fetch(ARCADE_SOCIAL.base+'/staging-give-props?score_id='+scoreId,{
-      headers:{apikey:ARCADE_SOCIAL.anon,Authorization:'Bearer '+ARCADE_SOCIAL.anon}
+      
     });
     if(!response.ok)return;const data=await response.json();
     if(dialog.hidden||arcadeSocialCurrent?.scoreId!==scoreId)return;
