@@ -75,13 +75,6 @@ export async function mountArcadePlayerPass({
     });
     // Immediately conceal privileged controls on auth changes, then recheck
     // the current server role outside the synchronous Supabase auth callback.
-    const operatorLink = document.createElement("a");
-    operatorLink.href = "https://g1lgamesh20.github.io/big-daddys-test-arcade/player-pass-testadmin.html";
-    operatorLink.textContent = "🧪 TESTADMIN separate test console";
-    operatorLink.rel = "noopener noreferrer";
-    operatorLink.target = "_blank";
-    operatorLink.style.cssText = "display:block;margin:14px 0;color:#8cff7b";
-    host.append(operatorLink);
     authSubscription = supabase.auth.onAuthStateChange?.(() => {
       ++operatorGeneration;
       operatorHost.replaceChildren();
