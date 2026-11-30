@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://ndpqwuqphxezbrvqboyw.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>Big Daddy's Test Arcade — Backend Check</title>
+<style>body{background:#090719;color:#fff;font:16px system-ui;text-align:center;max-width:620px;margin:8vh auto;padding:22px}h1{color:#75ff4c;text-shadow:0 0 12px #75ff4c}button{background:#e831ac;color:white;border:2px solid #ff8bde;border-radius:12px;padding:16px;font-weight:800;font-size:17px;cursor:pointer}#result{white-space:pre-wrap;overflow-wrap:anywhere;background:#15112c;border:1px solid #6deeff;border-radius:10px;padding:20px;margin:20px 0}a{color:#6deeff}</style></head>
+<body><h1>👾 TEST ARCADE</h1><h2>Backend Connection Check</h2><p>Checks ONLY the separate staging Supabase project. No player data or scores are read or written.</p><button id="check">Test Safe Connection</button><div id="result" role="status" aria-live="polite">Ready to test.</div><p><a href="./">Return to Test Arcade</a></p>
+<script>
+document.getElementById('check').addEventListener('click', async () => {
+  const output = document.getElementById('result');
+  output.textContent = 'Checking test backend…';
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    let response;
+    try { response = await fetch('https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-health', {method:'GET', cache:'no-store',signal:controller.signal}); }
+    finally { clearTimeout(timeout); }
+    const data = await response.json();
+    if (response.ok && data.environment === 'staging' && data.status === 'ready' && data.databaseWrites === false && data.productionConnected === false) {
+      output.textContent = '✅ PASS — Connected to TEST backend only.\nNo database writes. No production connection.';
+    } else {
+      output.textContent = '❌ FAIL — Unexpected response from test backend (HTTP ' + response.status + ').';
+    }
+  } catch (error) { output.textContent = '❌ Connection failed: ' + String(error.message || error); }
+});
+</script></body></html>
