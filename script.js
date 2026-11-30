@@ -894,7 +894,7 @@ async function arcadeSubmitTrash(){
   close();dialog=document.createElement('div');dialog.className='arcade-community-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
   const box=document.createElement('div');box.className='arcade-community-modal';
   const heading=document.createElement('h3');heading.textContent='🧪 TRASH TALK ALL — TEST ONLY';box.append(heading);
-  const note=document.createElement('p');note.textContent='Messages are visible to other Test Arcade visitors. No production messages or notifications. Posts cannot be deleted in this test.';box.append(note);
+  const note=document.createElement('p');note.textContent='Messages are visible to other Test Arcade visitors. No production messages or notifications. You can delete new messages you post from this browser.';box.append(note);
   const label=document.createElement('label');label.textContent='YOUR INITIALS (1–3)';
   const initials=document.createElement('input');initials.maxLength=3;initials.value=localStorage.getItem('arcade-trash-initials')||'';
   initials.addEventListener('input',()=>initials.value=initials.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,3));
