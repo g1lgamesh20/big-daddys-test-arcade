@@ -16,7 +16,12 @@ export async function installAdminControlRoomShortcut({
   entry.textContent = "🤖 DEVELOPER CONTROL ROOM";
   entry.hidden = true;
   entry.style.cssText = "display:none;width:100%;margin-top:16px;padding:13px;border:1px solid #6deeff;border-radius:10px;background:#170d2c;color:#8cff7b;font:700 15px system-ui,sans-serif;cursor:pointer";
-  // The legacy room lives inside the hidden Test Lab. Move its container into\n  // the visible Control Panel so DON does not need to unlock the Test Lab.\n  const originalParent = room.parentNode;\n  const originalNextSibling = room.nextSibling;\n  controlPanel.append(room);\n  controlPanel.append(entry); // DON-only shortcut at bottom of Control Panel
+  // The legacy room lives inside the hidden Test Lab. Move its container into
+  // the visible Control Panel so DON does not need to unlock the Test Lab.
+  const originalParent = room.parentNode;
+  const originalNextSibling = room.nextSibling;
+  controlPanel.append(room);
+  controlPanel.append(entry); // DON-only shortcut at bottom of Control Panel
 
   let verified = false;
   let generation = 0;
