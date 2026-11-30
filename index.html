@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'self'; frame-src 'self'"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080509"><meta name="description" content="Big Daddy's Arcade: Hall of Legends — submit arcade high scores with photo proof to iScored."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hall of Legends"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><title>BIG DADDY'S ARCADE — HALL OF LEGENDS</title><link rel="stylesheet" href="style.css?v=rarity-colors-20261127">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://ndpqwuqphxezbrvqboyw.supabase.co; form-action 'self'; frame-src 'self'"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080509"><meta name="description" content="Big Daddy's Arcade: Hall of Legends — submit arcade high scores with photo proof to iScored."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hall of Legends"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><title>BIG DADDY'S ARCADE — HALL OF LEGENDS</title><link rel="stylesheet" href="style.css?v=rarity-colors-20261127">
 <!-- STAGING: production OneSignal SDK disabled. All external network connections blocked by CSP. -->
 
 <style>
@@ -194,7 +194,7 @@
 (()=>{
   const disallowed = /(?:supabase\.co|iscored\.info|api\.github\.com|onesignal\.com)/i;
   const originalFetch=window.fetch.bind(window);
-  window.fetch=(input,init={})=>{const url=typeof input==='string'?input:input?.url||String(input);const method=(init.method||input?.method||'GET').toUpperCase();if(disallowed.test(url)&&method!=='GET'&&method!=='HEAD')return Promise.reject(new Error('Staging blocked production write'));return originalFetch(input,init);};
+  window.fetch=(input,init={})=>{const url=typeof input==='string'?input:input?.url||String(input);const method=(init.method||input?.method||'GET').toUpperCase();const safeTestPost=url==='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-trash-talk'&&method==='POST';if(disallowed.test(url)&&method!=='GET'&&method!=='HEAD'&&!safeTestPost)return Promise.reject(new Error('Staging blocked production write'));return originalFetch(input,init);};
   document.addEventListener('click',event=>{const a=event.target.closest?.('a');if(a&&(a.hasAttribute('data-staging-disabled')||/^(?:https:\/\/)?(?:www\.)?iscored\.info\//i.test(a.href))){event.preventDefault();alert('Production actions are disabled in the Test Arcade.');}},true);
 })();
 </script></head><body><div id="staging-ribbon" role="status">🧪 TEST ARCADE — NOT LIVE — NO SCORES OR NOTIFICATIONS</div>
@@ -504,7 +504,7 @@ See you on the leaderboard! 🏆`;
  });
 })();
 </script>
-<script src="game-marquee.js?v=verified-logo-map-20261119"></script><script src="script.js?v=arcade-default-20261127"></script><script>
+<script src="game-marquee.js?v=verified-logo-map-20261119"></script><script src="script.js?v=staging-community-20261130"></script><script>
 /* Celebrate only newly published medals after an initial baseline. No score writes. */
 (() => {
  const overlay=document.getElementById('arcade-celebrate');
