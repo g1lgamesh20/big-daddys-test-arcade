@@ -15,6 +15,8 @@
  const endpoint='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-trash-talk';
  const initials=document.getElementById('initials'),message=document.getElementById('message'),feed=document.getElementById('feed'),status=document.getElementById('status'),count=document.getElementById('count'),post=document.getElementById('post');
  message.addEventListener('input',()=>count.textContent=message.value.length+' / 160');
+ const ownershipKey='arcade-staging-trash-ownership-v1';
+ function newToken(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')}
  async function request(method,body){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try {const response=await fetch(endpoint,{method,headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:controller.signal});const data=await response.json();return {response,data};}
@@ -41,8 +43,10 @@
   if(!body||body.length>160){status.textContent='Enter a message of 1–160 characters.';return}
   post.disabled=true;status.textContent='Posting to TEST database…';
   try{
-   const {response,data}=await request('POST',{initials:name,message:body});
+   const owner_token=newToken();
+   const {response,data}=await request('POST',{initials:name,message:body,owner_token});
    if(!response.ok){status.textContent=data.detail||('Test post failed: '+(data.error||response.status));return}
+   if(Number.isSafeInteger(data.id)){try{const owned=JSON.parse(localStorage.getItem(ownershipKey)||'{}');owned[String(data.id)]=owner_token;localStorage.setItem(ownershipKey,JSON.stringify(owned))}catch{}}
    message.value='';count.textContent='0 / 160';await refresh();
    status.textContent='✅ Saved to TEST database. Refresh or open on another device to verify.';
   }catch(error){status.textContent='Could not post: '+String(error.message||error)}

@@ -850,6 +850,11 @@ async function arcadeSubmitTrash(){
  const endpoint='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-trash-talk';
  const feed=document.getElementById('arcade-community-feed');if(!feed)return;
  const status=document.getElementById('arcade-community-status');
+ const ownershipKey='arcade-staging-trash-ownership-v1';
+ function ownership(){try{return JSON.parse(localStorage.getItem(ownershipKey)||'{}')}catch{return {}}}
+ function saveOwnership(id,token){const owned=ownership();owned[String(id)]=token;localStorage.setItem(ownershipKey,JSON.stringify(owned))}
+ function removeOwnership(id){const owned=ownership();delete owned[String(id)];localStorage.setItem(ownershipKey,JSON.stringify(owned))}
+ function newToken(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')}
  let dialog=null;
  async function request(method,body){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
@@ -869,13 +874,22 @@ async function arcadeSubmitTrash(){
     const name=document.createElement('strong');name.textContent=c.player_initials||'???';
     const time=document.createElement('time');time.textContent=c.created_at?new Date(c.created_at).toLocaleString():'';
     const msg=document.createElement('div');msg.className='arcade-community-message';msg.textContent=c.message||'';
-    row.append(name,time,msg);feed.append(row);
+    row.append(name,time,msg);
+    if(ownership()[String(c.id)]){const del=document.createElement('button');del.textContent='DELETE MY MESSAGE';del.addEventListener('click',()=>remove(c.id));row.append(del)}
+    feed.append(row);
    }
    if(!data.messages.length)feed.textContent='NO TEST TRASH TALK YET. START THE CONVERSATION!';
    status.textContent='🧪 TEST DATABASE ONLY • '+data.messages.length+' messages';
   }catch(e){status.textContent='TEST backend unavailable: '+(e?.message||'Connection error');feed.textContent='COULD NOT LOAD TEST TRASH TALK'}
  }
  function close(){dialog?.remove();dialog=null;document.body.classList.remove('arcade-social-open')}
+ async function remove(id){
+  const token=ownership()[String(id)];if(!token)return;
+  if(!confirm('Delete your TEST Trash Talk message?'))return;
+  status.textContent='Deleting your TEST message…';
+  try{const {r,data}=await request('DELETE',{id,owner_token:token});if(!r.ok||!data.deleted)throw Error(data.error||'Delete failed');removeOwnership(id);await load()}
+  catch(e){status.textContent='Could not delete: '+(e?.message||'Error')}
+ }
  function open(){
   close();dialog=document.createElement('div');dialog.className='arcade-community-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
   const box=document.createElement('div');box.className='arcade-community-modal';
@@ -894,9 +908,11 @@ async function arcadeSubmitTrash(){
    if(!/^[A-Z0-9 ]{1,3}$/.test(name)||!name.trim()||!body||body.length>160){result.textContent='Enter valid initials and a message (1–160 characters).';return}
    submit.disabled=true;result.textContent='Saving to TEST database…';
    try{
-    const {r,data}=await request('POST',{initials:name,message:body});
+    const owner_token=newToken();
+    const {r,data}=await request('POST',{initials:name,message:body,owner_token});
     if(!r.ok||data.environment!=='staging'||!data.posted)throw Error(data.detail||data.error||'Could not save');
-    localStorage.setItem('arcade-trash-initials',name);close();await load();
+    if(!Number.isSafeInteger(data.id))throw Error('Message saved but ownership receipt missing');
+    saveOwnership(data.id,owner_token);localStorage.setItem('arcade-trash-initials',name);close();await load();
    }catch(e){result.textContent=e?.message||'Could not post';submit.disabled=false}
   });
   box.append(result,submit,cancel);dialog.append(box);document.body.append(dialog);document.body.classList.add('arcade-social-open');
