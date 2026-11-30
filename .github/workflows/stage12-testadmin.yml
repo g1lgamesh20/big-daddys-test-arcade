@@ -5,6 +5,10 @@ on:
     paths:
       - 'player-pass-testadmin.html'
       - 'tests/test_testadmin_auth.cjs'
+      - 'tests/test_stage12_integration.cjs'
+      - 'index.html'
+      - 'player-pass-integration.js'
+      - 'player-pass-admin-shortcut.js'
       - '.github/workflows/stage12-testadmin.yml'
   workflow_dispatch:
 permissions:
@@ -18,6 +22,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/test_testadmin_auth.cjs
+      - run: node tests/test_stage12_integration.cjs
       - run: |
           node --check player-pass-integration.js
           node --check player-pass-startup.js
