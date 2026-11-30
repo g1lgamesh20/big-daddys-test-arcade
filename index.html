@@ -989,7 +989,26 @@ See you on the leaderboard! 🏆`;
     observer.observe(document.body,{childList:true,subtree:true});
   }
 })();
-</script><script src="monthly-challenge-display.js?v=verified-logo-map-20261119" defer></script><script src="achievement-showcase.js?v=champion-mastery-rarity-20261127" defer></script><script src="easter-egg.js?v=egg-claim-20261125" defer></script><script src="monthly-challenge-display.js" defer></script><script type="module" id="stage12-player-pass-opt-in-preview">
+</script><script src="monthly-challenge-display.js?v=verified-logo-map-20261119" defer></script><script src="achievement-showcase.js?v=champion-mastery-rarity-20261127" defer></script><script src="easter-egg.js?v=egg-claim-20261125" defer></script><script src="monthly-challenge-display.js" defer></script><script id="stage12-preview-diagnostic">
+(function(){
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("player_pass_preview") !== "1") return;
+  const panel = document.querySelector("#arcade-settings-panel > .arcade-settings-body");
+  if (!panel) return;
+  const notice = document.createElement("div");
+  notice.id = "stage12-preview-diagnostic-message";
+  notice.setAttribute("role","status");
+  notice.style.cssText = "margin:16px 0;padding:14px;border:2px solid #6deeff;border-radius:10px;color:#8cff7b;background:#1c1030;font:700 14px system-ui";
+  notice.textContent = "👾 PLAYER PASS PREVIEW REQUEST DETECTED — loading authentication controls…";
+  panel.append(notice);
+  window.addEventListener("error", function(event) {
+    if (notice.textContent.includes("loading")) notice.textContent = "Player Pass preview script error — please send a screenshot.";
+  });
+  window.addEventListener("unhandledrejection", function() {
+    if (notice.textContent.includes("loading")) notice.textContent = "Player Pass preview loading failed — please send a screenshot.";
+  });
+})();
+</script><script type="module" id="stage12-player-pass-opt-in-preview">
 /* TEST ONLY: requires ?player_pass_preview=1. No default arcade activation. */
 if (new URLSearchParams(location.search).get("player_pass_preview") === "1") {
   const status = document.createElement("p");
@@ -1017,9 +1036,9 @@ if (new URLSearchParams(location.search).get("player_pass_preview") === "1") {
         createClient,
         redirectTo: location.origin + location.pathname + "?player_pass_preview=1"
       });
-      status.textContent = "Isolated Player Pass preview ready.";
+      status.textContent = "Isolated Player Pass preview ready.";\n      document.getElementById("stage12-preview-diagnostic-message")?.remove();
     } catch (error) {
-      status.textContent = "Player Pass preview unavailable. Normal arcade features remain available.";
+      status.textContent = "Player Pass preview unavailable. Normal arcade features remain available.";\n      const notice = document.getElementById("stage12-preview-diagnostic-message");\n      if (notice) notice.textContent = "Player Pass preview failed to initialize — screenshot this message.";
       console.error("Stage 12 preview:", error);
     }
   }
