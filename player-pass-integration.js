@@ -46,11 +46,14 @@ export async function mountArcadePlayerPass({
       const role = Array.isArray(data) ? data[0] : data;
       if (role?.iscored_handle !== "DON" || role?.is_admin !== true) return;
       if (current !== operatorGeneration || !host.isConnected) return;
-      // The issuance endpoint independently checks DON UUID, bound device and role.
+      // Keep code issuance inside the DON-only Developer Control Room, never in the public panel.
+      const developerRoom = document.getElementById("arcade-developer-control");
+      if (!developerRoom) return;
+      developerRoom.append(operatorHost);
       mountPlayerPass({
         host: operatorHost, supabase, handles, endpoint, getTurnstileToken: tokenProvider,
         operatorHost, operatorEnabled: true, operatorSupabase: supabase,
-      }).remove(); // Operator controls remain; discard duplicate player form.
+      }).remove(); // Operator controls remain inside the guarded room.
     } catch (_) {
       if (current === operatorGeneration) operatorHost.replaceChildren();
     }
