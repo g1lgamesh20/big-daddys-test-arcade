@@ -36,9 +36,9 @@ export async function startArcadePlayerPass({
   }
   // Player names come from the published iScored-derived standings, never from
   // user-editable input. Server issuance/redemption still validates identities.
-  const handles = handlesFromLegends(await fetchJson(ARCADE_BASE + "legends.json"));
+  const handles = [...new Set([...handlesFromLegends(await fetchJson(ARCADE_BASE + "legends.json")), "TESTPLAYER"])].sort(); // Isolated test identity only.
   const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
-    auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+    auth: { detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: "big-daddys-test-player-session" },
   });
   const integration = await mountArcadePlayerPass({
     supabase, handles, endpoint: FUNCTION_ENDPOINT,

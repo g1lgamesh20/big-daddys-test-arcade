@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://ndpqwuqphxezbrvqboyw.supabase.co; form-action 'self'; frame-src 'self'"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080509"><meta name="description" content="Big Daddy's Arcade: Hall of Legends — submit arcade high scores with photo proof to iScored."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hall of Legends"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><title>BIG DADDY'S ARCADE — HALL OF LEGENDS</title><link rel="stylesheet" href="style.css?v=rarity-colors-20261127">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://ndpqwuqphxezbrvqboyw.supabase.co https://challenges.cloudflare.com; form-action 'self'; frame-src 'self' https://challenges.cloudflare.com"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080509"><meta name="description" content="Big Daddy's Arcade: Hall of Legends — submit arcade high scores with photo proof to iScored."><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hall of Legends"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="manifest" href="manifest.webmanifest"><title>BIG DADDY'S ARCADE — HALL OF LEGENDS</title><link rel="stylesheet" href="style.css?v=rarity-colors-20261127">
 <!-- STAGING: production OneSignal SDK disabled. All external network connections blocked by CSP. -->
 
 <style>
@@ -241,7 +241,7 @@
 <button type="button" id="arcade-startup-preview" class="arcade-celebrate-test">🔊 PLAY STARTUP SOUND</button>
 <button type="button" id="arcade-thursday-fanfare-preview" class="arcade-celebrate-test">🎺 THURSDAY CHAMPION FANFARE</button>
 </div>
-<div class="arcade-developer-secret-entry"><button type="button" id="arcade-secret-robot" aria-label="Arcade robot" title="Arcade robot">🤖</button></div><div id="arcade-message-preview-output" hidden role="status" aria-live="polite" style="margin-top:10px;padding:12px;border:1px solid #6deaff;border-radius:9px;background:#10091e;color:#fff;font:500 13px/1.6 system-ui,sans-serif;white-space:pre-wrap"></div>
+<div id="arcade-message-preview-output" hidden role="status" aria-live="polite" style="margin-top:10px;padding:12px;border:1px solid #6deaff;border-radius:9px;background:#10091e;color:#fff;font:500 13px/1.6 system-ui,sans-serif;white-space:pre-wrap"></div>
 </div>
 
 <!-- Second secret: developer shortcuts are hidden inside the Test Lab,
@@ -803,59 +803,7 @@ See you on the leaderboard! 🏆`;
  control.addEventListener('toggle',()=>{if(!control.open){lab.open=false;lab.hidden=true;const room=document.getElementById('arcade-developer-control');if(room){room.hidden=true;room.style.setProperty('display','none','important');}}});
 })();
 
-/* Second secret: hold the robot for five seconds inside the unlocked Test Lab.
-   All developer shortcuts stay inside this twice-hidden panel; the first panel holds only demos.
-   Concealment is not authentication; linked services still require their own login. */
-(() => {
- const robot=document.getElementById('arcade-secret-robot');
- const room=document.getElementById('arcade-developer-control');
- const lab=document.getElementById('arcade-test-lab-panel');
- if(!robot||!room||!lab)return;
- let timer=null,active=false,startX=0,startY=0;
- const cancel=()=>{
-   if(timer!==null)clearTimeout(timer);
-   timer=null;active=false;robot.classList.remove('is-holding');
- };
- const unlock=()=>{
-   if(!lab.open||lab.hidden){cancel();return;}
-   cancel();if(!room.dataset.unlocked){
-     const template=document.getElementById('arcade-developer-template');
-     if(template)room.appendChild(template.content.cloneNode(true));
-     room.dataset.unlocked='true';
-   }
-   room.hidden=false;room.style.setProperty('display','block','important');
-   const inner=document.getElementById('arcade-developer-control-inner');
-   if(inner){inner.hidden=false;inner.open=true;}
-   room.scrollIntoView({block:'nearest',behavior:'smooth'});
- };
- robot.addEventListener('pointerdown',e=>{
-   if(e.button!==0||!e.isPrimary||lab.hidden||!lab.open)return;
-   cancel();active=true;startX=e.clientX;startY=e.clientY;
-   robot.classList.add('is-holding');
-   try{robot.setPointerCapture(e.pointerId)}catch(_){}
-   timer=setTimeout(()=>{if(active)unlock()},5000);
- });
- robot.addEventListener('pointermove',e=>{
-   if(active&&Math.hypot(e.clientX-startX,e.clientY-startY)>24)cancel();
- });
- ['pointerup','pointercancel','lostpointercapture','contextmenu'].forEach(type=>robot.addEventListener(type,e=>{
-   if(type==='contextmenu')e.preventDefault();
-   cancel();
- }));
- robot.addEventListener('keydown',e=>{
-   if((e.key!=='Enter'&&e.key!==' ')||lab.hidden||!lab.open)return;
-   e.preventDefault();if(active)return;
-   active=true;robot.classList.add('is-holding');
-   timer=setTimeout(()=>{if(active)unlock()},5000);
- });
- robot.addEventListener('keyup',cancel);
- robot.addEventListener('blur',cancel);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()});
- lab.addEventListener('toggle',()=>{
-   if(!lab.open){cancel();room.hidden=true;room.style.setProperty('display','none','important');}
- });
-})();
-</script><script src="arcade-news.js" defer></script><script id="monthly-game-pool-controller">
+/* Stage 12: obsolete robot long-press route removed.\n   DON-only Developer Control Room entry is installed by Player Pass integration\n   after server-side role verification. Space Invader Test Lab is unchanged. */\n</script><script src="arcade-news.js" defer></script><script id="monthly-game-pool-controller">
 (function(){
   function init(){
     const panel=document.getElementById('monthly-pool-manager');
@@ -1041,4 +989,39 @@ See you on the leaderboard! 🏆`;
     observer.observe(document.body,{childList:true,subtree:true});
   }
 })();
-</script><script src="monthly-challenge-display.js?v=verified-logo-map-20261119" defer></script><script src="achievement-showcase.js?v=champion-mastery-rarity-20261127" defer></script><script src="easter-egg.js?v=egg-claim-20261125" defer></script><script src="monthly-challenge-display.js" defer></script></body></html>
+</script><script src="monthly-challenge-display.js?v=verified-logo-map-20261119" defer></script><script src="achievement-showcase.js?v=champion-mastery-rarity-20261127" defer></script><script src="easter-egg.js?v=egg-claim-20261125" defer></script><script src="monthly-challenge-display.js" defer></script><script type="module" id="stage12-player-pass-opt-in-preview">
+/* TEST ONLY: requires ?player_pass_preview=1. No default arcade activation. */
+if (new URLSearchParams(location.search).get("player_pass_preview") === "1") {
+  const status = document.createElement("p");
+  status.id = "stage12-player-pass-preview-status";
+  status.setAttribute("role", "status");
+  status.textContent = "Preparing isolated Player Pass preview…";
+  const panel = document.querySelector("#arcade-settings-panel > .arcade-settings-body");
+  if (panel) {
+    panel.append(status);
+    try {
+      if (typeof window.turnstile?.render !== "function") {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Turnstile could not load"));
+          document.head.append(script);
+        });
+      }
+      const [{createClient}, {startArcadePlayerPass}] = await Promise.all([
+        import("https://esm.sh/@supabase/supabase-js@2.49.10"),
+        import("./player-pass-startup.js")
+      ]);
+      await startArcadePlayerPass({
+        createClient,
+        redirectTo: location.origin + location.pathname + "?player_pass_preview=1"
+      });
+      status.textContent = "Isolated Player Pass preview ready.";
+    } catch (error) {
+      status.textContent = "Player Pass preview unavailable. Normal arcade features remain available.";
+      console.error("Stage 12 preview:", error);
+    }
+  }
+}
+</script></body></html>

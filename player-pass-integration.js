@@ -1,4 +1,4 @@
-/* Stage 1 Player Pass integration adapter. DEVELOPMENT ONLY — not loaded by index.html.
+/* Stage 12 isolated Test Arcade Player Pass integration. DORMANT — not loaded by index.html.
  * Caller supplies the existing configured Supabase client, approved handles,
  * deployed Edge Function base URL and a real Turnstile token callback.
  * Do not enable until migrations, endpoints, operator bootstrap and tests pass.
@@ -10,7 +10,7 @@ import { installAdminControlRoomShortcut } from "./player-pass-admin-shortcut.js
 
 export async function mountArcadePlayerPass({
   supabase, handles, endpoint, getTurnstileToken, turnstileSiteKey,
-  redirectTo = "https://g1lgamesh20.github.io/big-daddys-arcade/",
+  redirectTo = "https://g1lgamesh20.github.io/big-daddys-test-arcade/",
 }) {
   if (!supabase?.auth || !Array.isArray(handles) || !endpoint ||
       (typeof getTurnstileToken !== "function" && !turnstileSiteKey)) {
@@ -75,6 +75,13 @@ export async function mountArcadePlayerPass({
     });
     // Immediately conceal privileged controls on auth changes, then recheck
     // the current server role outside the synchronous Supabase auth callback.
+    const operatorLink = document.createElement("a");
+    operatorLink.href = "https://g1lgamesh20.github.io/big-daddys-test-arcade/player-pass-testadmin.html";
+    operatorLink.textContent = "🧪 TESTADMIN separate test console";
+    operatorLink.rel = "noopener noreferrer";
+    operatorLink.target = "_blank";
+    operatorLink.style.cssText = "display:block;margin:14px 0;color:#8cff7b";
+    host.append(operatorLink);
     authSubscription = supabase.auth.onAuthStateChange?.(() => {
       ++operatorGeneration;
       operatorHost.replaceChildren();
