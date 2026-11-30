@@ -194,7 +194,7 @@
 (()=>{
   const disallowed = /(?:supabase\.co|iscored\.info|api\.github\.com|onesignal\.com)/i;
   const originalFetch=window.fetch.bind(window);
-  window.fetch=(input,init={})=>{const url=typeof input==='string'?input:input?.url||String(input);const method=(init.method||input?.method||'GET').toUpperCase();const safeTestWrite=(url==='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-trash-talk'&&(method==='POST'||method==='DELETE'))||(url==='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-give-props'&&method==='POST');if(disallowed.test(url)&&method!=='GET'&&method!=='HEAD'&&!safeTestWrite)return Promise.reject(new Error('Staging blocked production write'));return originalFetch(input,init);};
+  window.fetch=(input,init={})=>{const url=typeof input==='string'?input:input?.url||String(input);const method=(init.method||input?.method||'GET').toUpperCase();const safeTestWrite=(url==='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-score-comments'&&method==='POST')||(url==='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-trash-talk'&&(method==='POST'||method==='DELETE'))||(url==='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-give-props'&&method==='POST');if(disallowed.test(url)&&method!=='GET'&&method!=='HEAD'&&!safeTestWrite)return Promise.reject(new Error('Staging blocked production write'));return originalFetch(input,init);};
   document.addEventListener('click',event=>{const a=event.target.closest?.('a');if(a&&(a.hasAttribute('data-staging-disabled')||/^(?:https:\/\/)?(?:www\.)?iscored\.info\//i.test(a.href))){event.preventDefault();alert('Production actions are disabled in the Test Arcade.');}},true);
 })();
 </script></head><body><div id="staging-ribbon" role="status">🧪 TEST ARCADE — NOT LIVE — NO SCORES OR NOTIFICATIONS</div>
@@ -504,7 +504,7 @@ See you on the leaderboard! 🏆`;
  });
 })();
 </script>
-<script src="game-marquee.js?v=verified-logo-map-20261119"></script><script src="script.js?v=staging-give-props-readfix-20261130"></script><script>
+<script src="game-marquee.js?v=verified-logo-map-20261119"></script><script src="script.js?v=staging-score-comments-20261130"></script><script>
 /* Celebrate only newly published medals after an initial baseline. No score writes. */
 (() => {
  const overlay=document.getElementById('arcade-celebrate');
