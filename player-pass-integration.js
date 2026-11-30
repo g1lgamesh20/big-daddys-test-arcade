@@ -1,4 +1,4 @@
-/* Stage 1 Player Pass integration adapter. DEVELOPMENT ONLY — not loaded by index.html.
+/* Stage 12 Player Pass integration adapter. DEVELOPMENT ONLY — not loaded by index.html.
  * Caller supplies the existing configured Supabase client, approved handles,
  * deployed Edge Function base URL and a real Turnstile token callback.
  * Do not enable until migrations, endpoints, operator bootstrap and tests pass.
@@ -6,7 +6,6 @@
 import { mountPlayerPass } from "./player-pass-ui.js";
 import { createPlayerPassTurnstile } from "./player-pass-turnstile.js";
 import { mountOperatorGitHubLogin } from "./player-pass-github-operator.js";
-import { installAdminControlRoomShortcut } from "./player-pass-admin-shortcut.js";
 
 export async function mountArcadePlayerPass({
   supabase, handles, endpoint, getTurnstileToken, turnstileSiteKey,
@@ -31,7 +30,7 @@ export async function mountArcadePlayerPass({
   host.append(operatorHost);
 
   // Roll back partial UI mounts if the operator shortcut cannot initialize.
-  let login, pass, shortcut, authSubscription, turnstileWidget;
+  let login, pass, authSubscription, turnstileWidget;
   let tokenProvider = getTurnstileToken;
   let operatorGeneration = 0;
   async function refreshOperator() {
@@ -70,9 +69,6 @@ export async function mountArcadePlayerPass({
       host, supabase, handles, endpoint, getTurnstileToken: tokenProvider,
     });
     await refreshOperator();
-    shortcut = await installAdminControlRoomShortcut({
-      supabase, controlPanel: panel,
-    });
     // Immediately conceal privileged controls on auth changes, then recheck
     // the current server role outside the synchronous Supabase auth callback.
     authSubscription = supabase.auth.onAuthStateChange?.(() => {
@@ -84,18 +80,16 @@ export async function mountArcadePlayerPass({
     ++operatorGeneration;
     authSubscription?.unsubscribe();
     turnstileWidget?.destroy();
-    shortcut?.destroy();
     login?.element.remove();
     pass?.remove();
     host.remove();
     throw error;
   }
-  // The existing Test Lab remains accessible via the Space Invader gesture;
-  // the old robot unlock must stay disabled in index.html.
+  // Preserve the existing Test Lab and five-second robot unlock unchanged.
+  // Player Pass must never hide, move or replace the Developer Control Room.
   return {
     refresh: async () => {
       await login.verify();
-      await shortcut.refresh();
       await refreshOperator();
     },
     destroy: () => {
@@ -103,7 +97,6 @@ export async function mountArcadePlayerPass({
       authSubscription?.unsubscribe();
       turnstileWidget?.destroy();
       operatorHost.replaceChildren();
-      shortcut.destroy();
       login.element.remove();
       pass.remove();
       host.remove();
