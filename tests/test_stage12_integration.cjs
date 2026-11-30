@@ -9,7 +9,7 @@ assert.match(homepage,/arcade-easter-egg-discovered/);
 assert.match(homepage,/timer=setTimeout\(\(\)=>\{if\(active\)unlock\(\)\},5000\)/);
 assert.doesNotMatch(homepage,/robot\.addEventListener\('pointerdown'/);
 assert.doesNotMatch(homepage,/id="arcade-secret-robot"/);
-assert.match(integration,/installAdminControlRoomShortcut\\(\\{[\\s\\S]*?supabase, controlPanel: panel/);
+assert.match(integration,/installAdminControlRoomShortcut\(\{[\s\S]*?supabase, controlPanel: panel/);
 assert.match(shortcut,/role\?\.iscored_handle !== "DON" \|\| role\?\.is_admin !== true/);
 assert.match(shortcut,/supabase\.auth\.getUser\(\)/);
 assert.match(shortcut,/supabase\.auth\.getSession\(\)/);
