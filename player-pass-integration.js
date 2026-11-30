@@ -1,15 +1,13 @@
-/* Stage 12 Player Pass integration adapter. DEVELOPMENT ONLY — not loaded by index.html.
- * Caller supplies the existing configured Supabase client, approved handles,
- * deployed Edge Function base URL and a real Turnstile token callback.
- * Do not enable until migrations, endpoints, operator bootstrap and tests pass.
+/* Stage 12 isolated Test Arcade Player Pass integration — DORMANT.
+ * TESTADMIN uses a separate verified operator console and auth storage.
+ * Never replace the existing hidden robot Developer Control Room.
+ * Not loaded by index.html; production remains untouched.
  */
 import { mountPlayerPass } from "./player-pass-ui.js";
 import { createPlayerPassTurnstile } from "./player-pass-turnstile.js";
-import { mountOperatorGitHubLogin } from "./player-pass-github-operator.js";
 
 export async function mountArcadePlayerPass({
   supabase, handles, endpoint, getTurnstileToken, turnstileSiteKey,
-  redirectTo = "https://g1lgamesh20.github.io/big-daddys-arcade/",
 }) {
   if (!supabase?.auth || !Array.isArray(handles) || !endpoint ||
       (typeof getTurnstileToken !== "function" && !turnstileSiteKey)) {
@@ -17,88 +15,40 @@ export async function mountArcadePlayerPass({
   }
   const panel = document.querySelector("#arcade-settings-panel > .arcade-settings-body");
   if (!panel) throw new Error("Arcade Control Panel missing");
-  if (document.getElementById("arcade-player-pass-host")) {
-    throw new Error("Player Pass already mounted");
-  }
-
+  if (document.getElementById("arcade-player-pass-host")) throw new Error("Player Pass already mounted");
   const host = document.createElement("div");
   host.id = "arcade-player-pass-host";
   panel.append(host);
-  const loginHost = document.createElement("div");
-  host.append(loginHost);
-  const operatorHost = document.createElement("div");
-  host.append(operatorHost);
-
-  // Roll back partial UI mounts if the operator shortcut cannot initialize.
-  let login, pass, authSubscription, turnstileWidget;
-  let tokenProvider = getTurnstileToken;
-  let operatorGeneration = 0;
-  async function refreshOperator() {
-    const current = ++operatorGeneration;
-    operatorHost.replaceChildren();
-    try {
-      const { data: userData, error: userError } = await supabase.auth.getUser();
-      if (userError || !userData?.user || userData.user.is_anonymous ||
-          !userData.user.app_metadata?.providers?.includes("github")) return;
-      const { data, error } = await supabase.rpc("arcade_my_player_pass_role");
-      if (current !== operatorGeneration || error) return;
-      const role = Array.isArray(data) ? data[0] : data;
-      if (role?.iscored_handle !== "DON" || role?.is_admin !== true) return;
-      if (current !== operatorGeneration || !host.isConnected) return;
-      // The issuance endpoint independently checks DON UUID, bound device and role.
-      mountPlayerPass({
-        host: operatorHost, supabase, handles, endpoint, getTurnstileToken: tokenProvider,
-        operatorHost, operatorEnabled: true, operatorSupabase: supabase,
-      }).remove(); // Operator controls remain; discard duplicate player form.
-    } catch (_) {
-      if (current === operatorGeneration) operatorHost.replaceChildren();
-    }
-  }
+  let pass, turnstileWidget;
   try {
+    let tokenProvider = getTurnstileToken;
     if (!tokenProvider) {
       const challengeHost = document.createElement("div");
       host.append(challengeHost);
-      turnstileWidget = createPlayerPassTurnstile({ host: challengeHost, siteKey: turnstileSiteKey });
+      turnstileWidget = createPlayerPassTurnstile({host: challengeHost, siteKey: turnstileSiteKey});
       tokenProvider = turnstileWidget.getTurnstileToken;
     }
-    login = mountOperatorGitHubLogin({
-      host: loginHost, operatorSupabase: supabase, redirectTo,
-      onVerified: () => { void refreshOperator(); },
-    });
-    pass = mountPlayerPass({
-      host, supabase, handles, endpoint, getTurnstileToken: tokenProvider,
-    });
-    await refreshOperator();
-    // Immediately conceal privileged controls on auth changes, then recheck
-    // the current server role outside the synchronous Supabase auth callback.
-    authSubscription = supabase.auth.onAuthStateChange?.(() => {
-      ++operatorGeneration;
-      operatorHost.replaceChildren();
-      queueMicrotask(() => { void refreshOperator(); });
-    })?.data?.subscription;
+    pass = mountPlayerPass({host, supabase, handles, endpoint, getTurnstileToken: tokenProvider});
+    // TESTADMIN stays in its existing dedicated, independently authenticated console.
+    // A player anonymous session must never be reused as an operator session.
+    const operatorLink = document.createElement("a");
+    operatorLink.href = "https://g1lgamesh20.github.io/big-daddys-test-arcade/player-pass-testadmin.html";
+    operatorLink.textContent = "🧪 TESTADMIN Player Pass console";
+    operatorLink.rel = "noopener noreferrer";
+    operatorLink.target = "_blank";
+    operatorLink.style.cssText = "display:block;margin:14px 0;color:#8cff7b";
+    host.append(operatorLink);
   } catch (error) {
-    ++operatorGeneration;
-    authSubscription?.unsubscribe();
     turnstileWidget?.destroy();
-    login?.element.remove();
     pass?.remove();
     host.remove();
     throw error;
   }
-  // Preserve the existing Test Lab and five-second robot unlock unchanged.
-  // Player Pass must never hide, move or replace the Developer Control Room.
   return {
-    refresh: async () => {
-      await login.verify();
-      await refreshOperator();
-    },
+    refresh: async () => { /* Player form independently verifies its active registration. */ },
     destroy: () => {
-      ++operatorGeneration;
-      authSubscription?.unsubscribe();
       turnstileWidget?.destroy();
-      operatorHost.replaceChildren();
-      login.element.remove();
-      pass.remove();
+      pass?.remove();
       host.remove();
     },
   };
