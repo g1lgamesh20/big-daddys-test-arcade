@@ -192,7 +192,7 @@
 <style id="staging-visibility">body{padding-top:44px!important}#staging-ribbon{position:fixed;z-index:2147483647;left:0;right:0;top:0;min-height:44px;padding:9px 12px;box-sizing:border-box;background:#ffde32;color:#180012;text-align:center;font:900 15px/25px system-ui,sans-serif;letter-spacing:1px;box-shadow:0 2px 14px #0008}#arcade-notification-bell{display:none!important}</style><script id="staging-safety-guard">
 /* Staging safety: prevent outgoing browser mutations and production console links. */
 (()=>{
-  const disallowed = /(?:supabase\\.co|iscored\\.info|api\\.github\\.com|onesignal\\.com)/i;
+  const disallowed = /(?:supabase\.co|iscored\.info|api\.github\.com|onesignal\.com)/i;
   const originalFetch=window.fetch.bind(window);
   window.fetch=(input,init={})=>{const url=typeof input==='string'?input:input?.url||String(input);const method=(init.method||input?.method||'GET').toUpperCase();if(disallowed.test(url)&&method!=='GET'&&method!=='HEAD')return Promise.reject(new Error('Staging blocked production write'));return originalFetch(input,init);};
   document.addEventListener('click',event=>{const a=event.target.closest?.('a');if(a&&(a.hasAttribute('data-staging-disabled')||/^(?:https:\/\/)?(?:www\.)?iscored\.info\//i.test(a.href))){event.preventDefault();alert('Production actions are disabled in the Test Arcade.');}},true);
