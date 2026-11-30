@@ -199,6 +199,84 @@ export function mountPlayerPass({ host, supabase, handles, endpoint, operatorHos
       } finally { btn.disabled = false; }
     });
     operatorHost.append(admin);
+    // Existing test-only operator endpoint also supports listing and revoking
+    // individual devices. Keep controls within DON's server-verified room.
+    const devices = document.createElement("section");
+    devices.className = "player-pass";
+    devices.innerHTML = `
+      <h3>📱 PLAYER PASS DEVICE MANAGEMENT</h3>
+      <label for="player-pass-devices-handle">PLAYER</label>
+      <select id="player-pass-devices-handle"><option value="">Select player</option></select>
+      <button type="button" class="player-pass-devices-refresh">🔄 REFRESH PLAYER DEVICES</button>
+      <div class="player-pass-devices-list" role="status" aria-live="polite"></div>
+    `;
+    const deviceHandle = devices.querySelector("#player-pass-devices-handle");
+    const deviceList = devices.querySelector(".player-pass-devices-list");
+    const refreshDevices = devices.querySelector(".player-pass-devices-refresh");
+    for (const handle of cleanHandles.filter(x => x !== "DON")) deviceHandle.add(new Option(handle, handle));
+    if (cleanHandles.includes("TESTPLAYER")) deviceHandle.value = "TESTPLAYER";
+    async function deviceAction(payload) {
+      const { data: auth } = await operatorSupabase.auth.getSession();
+      if (!auth?.session?.access_token || auth.session.user?.is_anonymous) throw new Error("Verified operator sign-in required");
+      const response = await fetch(endpoint.replace(/\\/$/, "") + "/player-pass-operator", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + auth.session.access_token, apikey: operatorSupabase.supabaseKey },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Device operation failed");
+      return result;
+    }
+    let deviceRequest = 0;
+    async function loadDevices() {
+      const request = ++deviceRequest;
+      const initials = deviceHandle.value;
+      deviceList.textContent = initials ? "Loading devices…" : "Select a player first.";
+      if (!initials) return;
+      refreshDevices.disabled = true;
+      try {
+        const result = await deviceAction({ action: "list_devices", initials });
+        if (request !== deviceRequest || !devices.isConnected || deviceHandle.value !== initials) return;
+        deviceList.replaceChildren();
+        if (!Array.isArray(result.devices) || !result.devices.length) {
+          deviceList.textContent = "No device registrations found.";
+          return;
+        }
+        for (const [index, device] of result.devices.entries()) {
+          const item = document.createElement("div");
+          item.style.cssText = "border-top:1px solid #6deeff;margin-top:12px;padding-top:12px";
+          const description = document.createElement("p");
+          description.textContent = "Device " + (index + 1) + " · " + (device.active ? "ACTIVE" : "REVOKED") +
+            " · Activated " + new Date(device.activated_at).toLocaleString("en-US");
+          item.append(description);
+          if (device.active) {
+            const revoke = document.createElement("button");
+            revoke.type = "button";
+            revoke.textContent = "🚫 REVOKE DEVICE " + (index + 1);
+            revoke.addEventListener("click", async () => {
+              if (!window.confirm("Revoke " + initials + " device " + (index + 1) + "? Other devices will remain active.")) return;
+              revoke.disabled = true;
+              try {
+                await deviceAction({ action: "revoke_device", initials, device_id: device.user_id });
+                await loadDevices();
+              } catch (error) {
+                deviceList.prepend(document.createTextNode("Revocation failed: " + (error.message || "Unknown error") + " "));
+                revoke.disabled = false;
+              }
+            });
+            item.append(revoke);
+          }
+          deviceList.append(item);
+        }
+      } catch (error) {
+        if (request === deviceRequest) deviceList.textContent = "Unable to list devices: " + (error.message || "Unknown error");
+      } finally {
+        if (request === deviceRequest) refreshDevices.disabled = false;
+      }
+    }
+    deviceHandle.addEventListener("change", () => { ++deviceRequest; deviceList.replaceChildren(); });
+    refreshDevices.addEventListener("click", loadDevices);
+    operatorHost.append(devices);
   }
   // The integration adapter removes this element when unmounting.
   // Release the auth listener at that point to prevent stale callbacks.
