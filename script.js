@@ -754,10 +754,19 @@ async function arcadeSendSocial(remove) {
 
 /* TRASH TALK — additive Medal Club comments. GIVE PROPS remains unchanged. */
 const ARCADE_TRASH_INITIALS_KEY='big-daddys-arcade-reaction-initials';
-const ARCADE_TRASH_OWNED_KEY='big-daddys-arcade-owned-comments-v1';
+const ARCADE_TRASH_OWNED_KEY='big-daddys-test-score-comment-ownership-v1';
+const ARCADE_TRASH_ENDPOINT='https://ndpqwuqphxezbrvqboyw.supabase.co/functions/v1/staging-score-comments';
+function arcadeTrashTokens(){try{return JSON.parse(localStorage.getItem(ARCADE_TRASH_OWNED_KEY)||'{}')}catch{return {}}}
+function arcadeTrashNewToken(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')}
 let arcadeTrashDialog=null,arcadeTrashWidget=null,arcadeTrashCaptcha='',arcadeTrashCurrent=null,arcadeTrashLastFocus=null;
-function arcadeTrashOwned(){try{const ids=JSON.parse(localStorage.getItem(ARCADE_TRASH_OWNED_KEY)||'[]');return Array.isArray(ids)?ids.filter(Number.isSafeInteger):[];}catch(_){return [];}}
-function arcadeTrashSaveOwned(ids){try{localStorage.setItem(ARCADE_TRASH_OWNED_KEY,JSON.stringify([...new Set(ids)].slice(-500)));}catch(_){}}
+function arcadeTrashOwned(){return Object.keys(arcadeTrashTokens()).map(Number).filter(Number.isSafeInteger)}
+function arcadeTrashSaveToken(id,token){const t=arcadeTrashTokens();if(token)t[id]=token;else delete t[id];localStorage.setItem(ARCADE_TRASH_OWNED_KEY,JSON.stringify(t))}
+async function arcadeLoadScoreTrash(scoreId){
+ const card=[...document.querySelectorAll('.medal-card')].find(c=>Number(c.querySelector('.arcade-trash')?.dataset.scoreId)===scoreId);
+ if(!card)return;
+ try{const res=await fetch(ARCADE_TRASH_ENDPOINT+'?score_id='+scoreId,{cache:'no-store'});const data=await res.json();if(!res.ok||data.environment!=='staging'||!Array.isArray(data.comments))throw Error('unavailable');arcadeRenderTrashTalk(card,data.comments,scoreId)}
+ catch{arcadeRenderTrashTalk(card,null,scoreId)}
+}
 function arcadeAttachTrashTalk(card,achievement){
  const scoreId=Number(achievement.id);if(!Number.isSafeInteger(scoreId)||scoreId<=0)return;
  const wrap=document.createElement('section');wrap.className='arcade-trash';wrap.dataset.scoreId=String(scoreId);
@@ -768,7 +777,7 @@ function arcadeAttachTrashTalk(card,achievement){
  const add=document.createElement('button');add.type='button';add.className='arcade-trash-add';add.textContent='+ ADD TRASH TALK';
  more.addEventListener('click',()=>{wrap.classList.toggle('arcade-trash-expanded');more.textContent=wrap.classList.contains('arcade-trash-expanded')?'SHOW LESS':'VIEW ALL COMMENTS';});
  add.addEventListener('click',()=>arcadeOpenTrash(scoreId,achievement,add,null));
- actions.append(more,add);wrap.append(title,entries,actions);card.children[1].append(wrap);
+ actions.append(more,add);wrap.append(title,entries,actions);card.children[1].append(wrap);queueMicrotask(()=>arcadeLoadScoreTrash(scoreId));
 }
 function arcadeRenderTrashTalk(card,comments,scoreId){
  const wrap=card?.querySelector('.arcade-trash');if(!wrap||Number(wrap.dataset.scoreId)!==scoreId)return;
@@ -791,7 +800,7 @@ function arcadeRenderTrashTalk(card,comments,scoreId){
 function arcadeBuildTrashDialog(){
  if(arcadeTrashDialog)return arcadeTrashDialog;
  const overlay=document.createElement('div');overlay.className='arcade-social-overlay';overlay.id='arcade-trash-overlay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Trash Talk');
- overlay.innerHTML=`<div class="arcade-social-panel arcade-trash-panel"><button type="button" class="arcade-social-close" id="arcade-trash-close" aria-label="Close Trash Talk">✕</button><h2>💬 TRASH TALK</h2><p id="arcade-trash-heading"></p><div id="arcade-trash-post-fields"><label class="arcade-social-label" for="arcade-trash-initials">YOUR INITIALS (1–3)</label><input id="arcade-trash-initials" maxlength="3" autocomplete="off" placeholder="DON"><label class="arcade-social-label" for="arcade-trash-message">YOUR TRASH TALK (160 CHARACTERS MAX)</label><textarea id="arcade-trash-message" maxlength="160" rows="4" placeholder="Bring your best arcade banter!"></textarea><div id="arcade-trash-counter">0 / 160</div></div><p id="arcade-trash-delete-prompt" hidden>Delete this comment from this device?</p><div id="arcade-trash-captcha" class="arcade-social-captcha"></div><p id="arcade-trash-status" class="arcade-social-status" role="status" aria-live="polite"></p><div class="arcade-social-actions"><button type="button" id="arcade-trash-submit">POST TRASH TALK</button><button type="button" id="arcade-trash-cancel">CANCEL</button></div><p class="arcade-social-small">Keep it friendly. Maximum 160 characters. You can delete comments from the device that posted them.</p></div>`;
+ overlay.innerHTML=`<div class="arcade-social-panel arcade-trash-panel"><button type="button" class="arcade-social-close" id="arcade-trash-close" aria-label="Close Trash Talk">✕</button><h2>💬 TRASH TALK</h2><p id="arcade-trash-heading"></p><div id="arcade-trash-post-fields"><label class="arcade-social-label" for="arcade-trash-initials">YOUR INITIALS (1–3)</label><input id="arcade-trash-initials" maxlength="3" autocomplete="off" placeholder="DON"><label class="arcade-social-label" for="arcade-trash-message">YOUR TRASH TALK (160 CHARACTERS MAX)</label><textarea id="arcade-trash-message" maxlength="160" rows="4" placeholder="Bring your best arcade banter!"></textarea><div id="arcade-trash-counter">0 / 160</div></div><p id="arcade-trash-delete-prompt" hidden>Delete this comment from this device?</p><div id="arcade-trash-captcha" class="arcade-social-captcha"></div><p id="arcade-trash-status" class="arcade-social-status" role="status" aria-live="polite"></p><div class="arcade-social-actions"><button type="button" id="arcade-trash-submit">POST TRASH TALK</button><button type="button" id="arcade-trash-cancel">CANCEL</button></div><p class="arcade-social-small">🧪 TEST DATABASE ONLY. Maximum 160 characters. Delete from the browser that posted the comment.</p></div>`;
  document.body.append(overlay);overlay.querySelector('#arcade-trash-close').addEventListener('click',arcadeCloseTrash);overlay.querySelector('#arcade-trash-cancel').addEventListener('click',arcadeCloseTrash);overlay.addEventListener('click',e=>{if(e.target===overlay)arcadeCloseTrash();});
  overlay.querySelector('#arcade-trash-initials').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,3);});
  overlay.querySelector('#arcade-trash-message').addEventListener('input',e=>{overlay.querySelector('#arcade-trash-counter').textContent=e.target.value.length+' / 160';});
@@ -807,30 +816,30 @@ function arcadeOpenTrash(scoreId,achievement,trigger,commentId){
  overlay.querySelector('#arcade-trash-heading').textContent=achievement?achievement.player.toUpperCase()+' • '+achievement.game:'REMOVE YOUR TRASH TALK';
  const initials=overlay.querySelector('#arcade-trash-initials');try{initials.value=localStorage.getItem(ARCADE_TRASH_INITIALS_KEY)||'';}catch(_){initials.value='';}
  overlay.querySelector('#arcade-trash-message').value='';overlay.querySelector('#arcade-trash-counter').textContent='0 / 160';
- overlay.hidden=false;document.body.classList.add('arcade-social-open');overlay.querySelector('#arcade-trash-close').focus();arcadeTrashStatus('Complete Cloudflare verification to continue.');
- const captcha=overlay.querySelector('#arcade-trash-captcha');captcha.replaceChildren();const started=Date.now();
- const wait=()=>{if(overlay.hidden||arcadeTrashCurrent?.scoreId!==scoreId||arcadeTrashCurrent?.commentId!==commentId)return;
-  if(window.turnstile?.render){try{arcadeTrashWidget=window.turnstile.render(captcha,{sitekey:ARCADE_SOCIAL.siteKey,callback:token=>{arcadeTrashCaptcha=token;arcadeTrashStatus('Verification complete. Ready!');},'expired-callback':()=>{arcadeTrashCaptcha='';arcadeTrashStatus('Verification expired. Please retry.');},'error-callback':()=>{arcadeTrashCaptcha='';arcadeTrashStatus('Verification failed. Please retry.');}});}catch(_){arcadeTrashStatus('Could not load verification. Reopen Trash Talk.');}}
-  else if(Date.now()-started<12000)setTimeout(wait,250);else arcadeTrashStatus('Cloudflare verification did not load.');};wait();
+ overlay.hidden=false;document.body.classList.add('arcade-social-open');overlay.querySelector('#arcade-trash-close').focus();arcadeTrashStatus('🧪 TEST DATABASE ONLY — no verification needed.');
+ overlay.querySelector('#arcade-trash-captcha').hidden=true;
 }
-function arcadeCloseTrash(){if(!arcadeTrashDialog)return;arcadeTrashDialog.hidden=true;document.body.classList.remove('arcade-social-open');if(arcadeTrashWidget!==null&&window.turnstile?.remove){try{window.turnstile.remove(arcadeTrashWidget);}catch(_){}}arcadeTrashWidget=null;arcadeTrashCaptcha='';arcadeTrashCurrent=null;if(arcadeTrashLastFocus?.isConnected)arcadeTrashLastFocus.focus();}
+function arcadeCloseTrash(){if(!arcadeTrashDialog)return;arcadeTrashDialog.hidden=true;document.body.classList.remove('arcade-social-open');arcadeTrashWidget=null;arcadeTrashCaptcha='';arcadeTrashCurrent=null;if(arcadeTrashLastFocus?.isConnected)arcadeTrashLastFocus.focus();}
 async function arcadeSubmitTrash(){
  const current=arcadeTrashCurrent;if(!current)return;const deleting=Number.isSafeInteger(current.commentId);
  const initials=arcadeTrashDialog.querySelector('#arcade-trash-initials').value.toUpperCase().trim(),message=arcadeTrashDialog.querySelector('#arcade-trash-message').value.trim();
  if(!deleting&&(!/^[A-Z0-9 ]{1,3}$/.test(initials)||!initials.trim())){arcadeTrashStatus('Enter 1–3 arcade initials.');return;}
  if(!deleting&&(!message||message.length>160)){arcadeTrashStatus('Enter 1–160 characters of Trash Talk.');return;}
- if(!arcadeTrashCaptcha){arcadeTrashStatus('Complete Cloudflare verification first.');return;}
+
  const submit=arcadeTrashDialog.querySelector('#arcade-trash-submit');submit.disabled=true;arcadeTrashStatus(deleting?'Deleting comment…':'Posting Trash Talk…');
  try{
-  const body={action:deleting?'delete':'post',score_id:current.scoreId,device_token:arcadeDeviceToken(),turnstile_token:arcadeTrashCaptcha};
+  const owner_token=deleting?arcadeTrashTokens()[current.commentId]:arcadeTrashNewToken();
+  if(!owner_token)throw Error('Ownership token missing on this browser.');
+  const body={action:deleting?'delete':'post',score_id:current.scoreId,owner_token};
   if(deleting)body.comment_id=current.commentId;else{body.player_initials=initials;body.message=message;}
-  const response=await fetch(ARCADE_SOCIAL.base+'/social-arcade-comments-write',{method:'POST',headers:{'Content-Type':'application/json',apikey:ARCADE_SOCIAL.anon,Authorization:'Bearer '+ARCADE_SOCIAL.anon},body:JSON.stringify(body)});
-  const data=await response.json().catch(()=>({}));if(!response.ok||data.success!==true)throw Error(data.error||'Unable to save Trash Talk.');
-  const owned=arcadeTrashOwned();if(deleting)arcadeTrashSaveOwned(owned.filter(id=>id!==current.commentId));else{arcadeTrashSaveOwned([...owned,Number(data.comment_id)]);try{localStorage.setItem(ARCADE_TRASH_INITIALS_KEY,initials);}catch(_){}}
-  arcadeTrashStatus(deleting?'Comment deleted!':'Trash Talk posted! 👾');arcadeRefreshReactionTotals(current.scoreId);
+  const response=await fetch(ARCADE_TRASH_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await response.json().catch(()=>({}));if(!response.ok||data.environment!=='staging'||data.success!==true)throw Error(data.error||'Unable to save test Trash Talk.');
+  if(deleting)arcadeTrashSaveToken(current.commentId,null);
+  else {if(!Number.isSafeInteger(data.comment_id))throw Error('Missing comment receipt');arcadeTrashSaveToken(data.comment_id,owner_token);try{localStorage.setItem(ARCADE_TRASH_INITIALS_KEY,initials)}catch{}}
+  arcadeTrashStatus(deleting?'Comment deleted!':'Trash Talk posted! 👾');await arcadeLoadScoreTrash(current.scoreId);
   setTimeout(()=>{if(arcadeTrashCurrent===current)arcadeCloseTrash();},850);
  }catch(e){arcadeTrashStatus(e.message||'Unable to save Trash Talk.');}
- finally{arcadeTrashCaptcha='';submit.disabled=false;if(arcadeTrashWidget!==null&&window.turnstile?.reset){try{window.turnstile.reset(arcadeTrashWidget);}catch(_){}}}
+ finally{arcadeTrashCaptcha='';submit.disabled=false;}
 }
 
 /* Arcade-wide Trash Talk — TEST ARCADE ONLY, separate staging backend. */
