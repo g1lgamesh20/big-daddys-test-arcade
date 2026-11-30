@@ -886,7 +886,7 @@ async function arcadeSubmitTrash(){
   initials.addEventListener('input',()=>initials.value=initials.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,3));
   const ml=document.createElement('label');ml.textContent='MESSAGE (160 CHARACTERS MAX)';
   const message=document.createElement('textarea');message.maxLength=160;box.append(label,initials,ml,message);
-  const result=document.createElement('p');result.setAttribute('role','status');result.textContent='Test database only. Maximum one message per two minutes.';
+  const result=document.createElement('p');result.setAttribute('role','status');result.textContent='Test database only. 15-second anti-spam cooldown between messages.';
   const submit=document.createElement('button');submit.textContent='POST TEST MESSAGE';
   const cancel=document.createElement('button');cancel.textContent='CANCEL';cancel.addEventListener('click',close);
   submit.addEventListener('click',async()=>{
